@@ -1,12 +1,13 @@
 
 
+from collections.abc import Iterator
+
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
-from collections.abc import Iterator
-from cpa.base import Base
 
+from cpa.base import Base
 
 
 @pytest.fixture

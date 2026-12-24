@@ -1,11 +1,10 @@
 """Tests for ORM models and relationships."""
 
 from __future__ import annotations
-from sqlalchemy import create_engine
+
 from sqlalchemy.orm import Session
+
 from cpa.models import Source, User
-
-
 
 
 def test_user_source_relationship(db_session: Session) -> None:
