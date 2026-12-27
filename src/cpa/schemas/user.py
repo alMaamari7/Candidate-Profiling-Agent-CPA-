@@ -5,17 +5,18 @@ from __future__ import annotations
 from pydantic import BaseModel, EmailStr
 
 
-class UserCreate(BaseModel):
+class UserCreateRequest(BaseModel):
     """Payload for POST /auth/register."""
 
     email: EmailStr
     first_name: str
     last_name: str
     password: str
+    
 
 
-class UserRead(BaseModel):
-    """Public user representation (never includes password)."""
+class UserCreateResponse(BaseModel):
+    """Response for POST /auth/register."""
 
     id: int
     email: str
