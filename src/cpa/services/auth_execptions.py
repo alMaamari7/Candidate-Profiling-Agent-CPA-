@@ -14,3 +14,5 @@ class EmailAlreadyExistsError(AuthError):
 
 
 
+class PasswordsDoNotMatchError(AuthError):
+    """Passwords do not match."""

@@ -3,8 +3,7 @@
 from collections.abc import Iterator
 
 import pytest
-from sqlalchemy import create_engine, event
-from sqlalchemy.engine import Engine
+from sqlalchemy import StaticPool, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 from cpa.base import Base
@@ -13,7 +12,11 @@ from cpa.base import Base
 @pytest.fixture
 def db_session() -> Iterator[Session]:
     """In-memory SQLite session with FK enforcement."""
-    engine: Engine = create_engine("sqlite:///:memory:")
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
 
     # SQLite hat FK-Constraints standardmäßig AUS — wir schalten sie ein,
     # damit CASCADE funktioniert.
