@@ -9,6 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from cpa.base import Base
 
 if TYPE_CHECKING:
+    from cpa.models.login_session import LoginSession
     from cpa.models.source import Source
 
 
@@ -63,3 +64,8 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+
+    login_sessions: Mapped[list[LoginSession]] = relationship(
+    back_populates="user",
+    cascade="all, delete-orphan",
+)

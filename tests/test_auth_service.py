@@ -15,7 +15,6 @@ def _make_payload(email: str = "test@example.com") -> UserCreateRequest:
         first_name="Test",
         last_name="User",
         password="geheim123",
-        repeat_password="geheim123"
     )
 
 

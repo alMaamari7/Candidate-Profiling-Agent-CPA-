@@ -31,7 +31,6 @@ def _payload(email: str = "alice@example.com") -> dict[str, str]:
         "first_name": "Alice",
         "last_name": "Example",
         "password": "geheim123",
-        "repeat_password": "geheim123",
     }
 
 
@@ -71,11 +70,3 @@ def test_register_invalid_email_returns_422(client: TestClient) -> None:
     response = client.post("/auth/register", json=bad)
 
     assert response.status_code == 422
-
-def test_register_password_mismatch_returns_400(client: TestClient) -> None:
-    """Password and repeat_password mismatch → 400 via global handler."""
-    bad = _payload() | {"repeat_password": "different"}
-    response = client.post("/auth/register", json=bad)
-
-    assert response.status_code == 400
-    assert "detail" in response.json()

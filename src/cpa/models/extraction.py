@@ -16,6 +16,12 @@ if TYPE_CHECKING:
 class Extraction(Base):
     __tablename__ = "extractions"
 
+
+
+    # -------------------------
+    # Columns
+    # -------------------------
+
     id: Mapped[int] = mapped_column(primary_key=True)
 
     source_id: Mapped[int] = mapped_column(
@@ -32,7 +38,9 @@ class Extraction(Base):
         nullable=False,
     )
 
-    # Beziehungen
+    # -------------------------
+    # Relationships
+    # -------------------------
     source: Mapped[Source] = relationship(back_populates="extractions")
 
     agent_runs: Mapped[list[AgentRun]] = relationship(

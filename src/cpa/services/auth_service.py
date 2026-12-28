@@ -4,7 +4,7 @@ from cpa.models.user import User
 from cpa.repositories.user_repo import UserRepository
 from cpa.schemas.user import UserCreateRequest
 from cpa.security import hash_password
-from cpa.services.auth_execptions import EmailAlreadyExistsError, PasswordsDoNotMatchError
+from cpa.services.auth_execptions import EmailAlreadyExistsError
 
 
 def register_user(user_data: UserCreateRequest, session: Session) -> User:
@@ -12,12 +12,9 @@ def register_user(user_data: UserCreateRequest, session: Session) -> User:
     repo = UserRepository(session)
 
     if repo.email_exists(user_data.email):
-        raise EmailAlreadyExistsError(f"Email already registered: {user_data.email}")
+        raise EmailAlreadyExistsError()
 
-    if user_data.password != user_data.repeat_password:
-        raise PasswordsDoNotMatchError(f"Passwords do not match for email: {user_data.password}")
-
-    user = User(
+    user = User(  
         email=user_data.email,
         first_name=user_data.first_name,
         last_name=user_data.last_name,
