@@ -2,27 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from cpa.db import get_session
-from cpa.main import app
+from cpa.models.user import User
+from cpa.security import hash_password
 
 
-@pytest.fixture
-def client(db_session: Session) -> Iterator[TestClient]:
-    """TestClient with get_session overridden to the test DB."""
-    def _override() -> Iterator[Session]:
-        yield db_session
 
-    app.dependency_overrides[get_session] = _override
-    try:
-        yield TestClient(app)
-    finally:
-        app.dependency_overrides.clear()
 
 
 def _payload(email: str = "alice@example.com") -> dict[str, str]:
@@ -32,6 +20,19 @@ def _payload(email: str = "alice@example.com") -> dict[str, str]:
         "last_name": "Example",
         "password": "geheim123",
     }
+
+
+def _make_user(db_session: Session, email: str = "test@example.com") -> User:
+    """Helper: create a user in the DB for testing."""
+    user = User(
+        first_name="Test",
+        last_name="User",
+        email=email,
+        hashed_password=hash_password("geheim123")
+    )
+    db_session.add(user)
+    db_session.commit()
+    return user
 
 
 def test_register_returns_201(client: TestClient) -> None:
@@ -70,3 +71,58 @@ def test_register_invalid_email_returns_422(client: TestClient) -> None:
     response = client.post("/auth/register", json=bad)
 
     assert response.status_code == 422
+
+
+def test_login_returns_200_and_sets_cookie(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """Valid credentials → 200 + session cookie set."""
+    user = _make_user(db_session, email="alice@example.com")
+    response = client.post(
+        "/auth/login",
+        json={"email": user.email, "password": "geheim123"},
+    )
+
+    assert response.status_code == 200
+    assert response.cookies["session_token"] != ""
+
+
+def test_login_invalid_credentials_returns_401(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """Wrong password → 401."""
+    user = _make_user(db_session, email="alice@example.com")
+    response = client.post(
+        "/auth/login",
+        json={"email": user.email, "password": "wrongpassword"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_unknown_email_returns_401(client: TestClient) -> None:
+    """Unknown email → 401 (same response as wrong password — no enumeration leak)."""
+    response = client.post(
+        "/auth/login",
+        json={"email": "nobody@example.com", "password": "geheim123"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_login_does_not_leak_password(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """Login response must not include password or hashed_password."""
+    user = _make_user(db_session, email="alice@example.com")
+    response = client.post(
+        "/auth/login",
+        json={"email": user.email, "password": "geheim123"},
+    )
+
+    body = response.json()
+    assert "password" not in body
+    assert "hashed_password" not in body

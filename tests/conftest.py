@@ -2,11 +2,13 @@
 
 from collections.abc import Iterator
 
+from fastapi.testclient import TestClient
 import pytest
 from sqlalchemy import StaticPool, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-
+from cpa.main import app
 from cpa.base import Base
+from cpa.db import get_session
 
 
 @pytest.fixture
@@ -35,3 +37,17 @@ def db_session() -> Iterator[Session]:
     finally:
         session.close()
         engine.dispose()
+
+
+
+@pytest.fixture
+def client(db_session: Session) -> Iterator[TestClient]:
+    """TestClient with get_session overridden to the test DB."""
+    def _override() -> Iterator[Session]:
+        yield db_session
+
+    app.dependency_overrides[get_session] = _override
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides.clear()

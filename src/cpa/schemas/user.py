@@ -24,3 +24,9 @@ class UserCreateResponse(BaseModel):
     email: str
     first_name: str
     last_name: str
+
+
+class UserLoginRequest(BaseModel):
+    """Payload for POST /auth/login."""
+    email: EmailStr
+    password: str
