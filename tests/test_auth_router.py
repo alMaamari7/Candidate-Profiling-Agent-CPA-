@@ -2,15 +2,11 @@
 
 from __future__ import annotations
 
-
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from cpa.models.user import User
 from cpa.security import hash_password
-
-
-
 
 
 def _payload(email: str = "alice@example.com") -> dict[str, str]:

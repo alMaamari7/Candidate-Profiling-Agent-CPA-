@@ -2,13 +2,14 @@
 
 from collections.abc import Iterator
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import StaticPool, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-from cpa.main import app
+
 from cpa.base import Base
 from cpa.db import get_session
+from cpa.main import app
 
 
 @pytest.fixture

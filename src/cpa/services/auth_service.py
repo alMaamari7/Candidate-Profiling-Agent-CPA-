@@ -33,7 +33,7 @@ def register_user(user_data: UserCreateRequest, session: Session) -> User:
 def create_login_session(session: Session, user: User) -> LoginSession:
     """Create a new login session for the user and return it."""
     token = secrets.token_urlsafe(32)
-    expires_at = datetime.now(UTC) + timedelta(days=7)
+    expires_at = datetime.now(UTC).replace(tzinfo=None) + timedelta(days=7)
 
     login_session = LoginSession(
         user_id=user.id,
