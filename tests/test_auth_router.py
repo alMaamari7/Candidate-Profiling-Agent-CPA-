@@ -68,6 +68,31 @@ def test_register_invalid_email_returns_422(client: TestClient) -> None:
 
     assert response.status_code == 422
 
+def test_register_logs_in_user(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """After registration, the user is logged in (cookie set)."""
+    response = client.post(
+        "/auth/register",
+        json={
+            "email": "alice@example.com",
+            "first_name": "Alice",
+            "last_name": "Example",
+            "password": "geheim123",
+        },
+    )
+
+    assert response.status_code == 201
+    assert "session_token" in response.cookies               # ← Cookie da
+    assert response.cookies["session_token"] != ""
+
+    # Und: der User ist sofort eingeloggt
+    me_response = client.get("/auth/me")
+    print(me_response.json())
+    assert me_response.status_code == 200
+    assert me_response.json()["email"] == "alice@example.com"
+
 
 def test_login_returns_200_and_sets_cookie(
     client: TestClient,

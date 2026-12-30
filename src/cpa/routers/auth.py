@@ -6,7 +6,7 @@ from cpa.db import get_session
 from cpa.dependencies import get_current_user
 from cpa.models.user import User
 from cpa.schemas.user import UserCreateRequest, UserCreateResponse, UserLoginRequest
-from cpa.services.auth_service import login_user, register_user
+from cpa.services.auth_service import create_login_session, login_user, register_user
 
 router = APIRouter(
     prefix="/auth",
@@ -16,17 +16,26 @@ router = APIRouter(
 
 @router.post("/register", response_model=UserCreateResponse, status_code=status.HTTP_201_CREATED)
 def register_user_endpoint(
-    register_request: UserCreateRequest, 
+    register_request: UserCreateRequest,
+    response: Response,                              # ← NEU
     db_session: Session = Depends(get_session),
-)-> UserCreateResponse:
+) -> UserCreateResponse:
+    """Register a new user and log them in."""
+    settings = get_settings()
 
-    """Register a new user."""
+    user = register_user(register_request, db_session)              # 1. User anlegen
+    login_session = create_login_session(db_session, user)          # 2. Session
 
+    response.set_cookie(                                            # 3. Cookie
+        key="session_token",
+        value=login_session.token,
+        httponly=True,
+        secure= not settings.debug,
+        samesite="strict",
+        max_age=7 * 24 * 60 * 60,
+    )
 
-    user = register_user(register_request, db_session)
-
-    return UserCreateResponse.model_validate(user)
-
+    return UserCreateResponse.model_validate(user) 
 
 @router.post("/login", response_model=UserCreateResponse, status_code=status.HTTP_200_OK)
 def login_user_endpoint(
@@ -42,7 +51,7 @@ def login_user_endpoint(
         key="session_token",
         value=login_session.token,
         httponly=True,
-        secure=settings.debug,  
+        secure=not settings.debug,  
         samesite="strict",  
         max_age=7 * 24 * 60 * 60,  
     )

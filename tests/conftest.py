@@ -1,5 +1,6 @@
 
 
+import os
 from collections.abc import Iterator
 
 import pytest
@@ -8,6 +9,7 @@ from sqlalchemy import StaticPool, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
 from cpa.base import Base
+from cpa.config import get_settings
 from cpa.db import get_session
 from cpa.main import app
 
@@ -52,3 +54,17 @@ def client(db_session: Session) -> Iterator[TestClient]:
         yield TestClient(app)
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _debug_mode() -> Iterator[None]:
+    """Enable debug mode for tests so cookies work over HTTP."""
+    original = os.environ.get("CPA_DEBUG")
+    os.environ["CPA_DEBUG"] = "true"
+    get_settings.cache_clear()
+    yield
+    if original is None:
+        os.environ.pop("CPA_DEBUG", None)
+    else:
+        os.environ["CPA_DEBUG"] = original
+    get_settings.cache_clear()
